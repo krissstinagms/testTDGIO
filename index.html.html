@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТДГИО – Интерактивни Тест</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f4f1eb;
+    --surface: #ffffff;
+    --primary: #1a1a2e;
+    --accent: #e63946;
+    --accent2: #457b9d;
+    --accent3: #2d6a4f;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e5e0d8;
+    --correct: #2d6a4f;
+    --wrong: #c1121f;
+    --correct-bg: #d8f3dc;
+    --wrong-bg: #ffe0e0;
+    --shadow: 0 4px 24px rgba(26,26,46,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ===== HEADER ===== */
+  .site-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 32px 40px 28px;
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .site-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    flex: 1;
+  }
+  .site-header h1 em {
+    color: #f4a261;
+    font-style: normal;
+  }
+  .header-meta {
+    font-size: 0.85rem;
+    opacity: 0.65;
+    font-weight: 300;
+    margin-top: 6px;
+  }
+
+  /* ===== SUBJECT TABS ===== */
+  .subject-nav {
+    background: var(--primary);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    gap: 0;
+    padding: 0 32px;
+    overflow-x: auto;
+  }
+  .subject-tab {
+    padding: 14px 24px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .subject-tab:hover { color: rgba(255,255,255,0.85); }
+  .subject-tab.active { color: #f4a261; border-bottom-color: #f4a261; }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar-wrap {
+    margin-bottom: 32px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+    padding: 14px 0 10px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 5px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: border-color 0.3s;
+  }
+  .question-card.answered-correct { border-color: var(--correct); }
+  .question-card.answered-wrong { border-color: var(--wrong); }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .q-number {
+    min-width: 36px;
+    height: 36px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .q-badge {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-subject { background: #e8eef5; color: var(--accent2); }
+  .badge-points { background: #fdf4e7; color: #a85c00; }
+  .badge-type { background: #f0f0f0; color: var(--muted); }
+
+  .q-text {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  .q-text code {
+    background: #f4f1eb;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: monospace;
+  }
+
+  /* ===== RADIO OPTIONS ===== */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    position: relative;
+  }
+  .option-label:hover { border-color: var(--accent2); background: #f0f7ff; }
+  .option-label input[type="radio"],
+  .option-label input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--accent2);
+    flex-shrink: 0;
+  }
+  .option-label.correct-opt {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 500;
+  }
+  .option-label.wrong-opt {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .option-label.disabled { pointer-events: none; }
+
+  /* ===== FILL QUESTIONS ===== */
+  .fill-wrap { margin-top: 16px; }
+  .fill-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    background: #fafaf8;
+    transition: border-color 0.2s;
+    resize: vertical;
+    min-height: 44px;
+  }
+  .fill-input:focus { outline: none; border-color: var(--accent2); }
+  .fill-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* ===== ANSWER REVEAL ===== */
+  .answer-reveal {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .answer-reveal.show { display: block; }
+  .answer-reveal.correct-reveal {
+    background: var(--correct-bg);
+    color: var(--correct);
+    border-left: 3px solid var(--correct);
+  }
+  .answer-reveal.wrong-reveal {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    border-left: 3px solid var(--wrong);
+  }
+  .answer-reveal strong { font-weight: 600; }
+
+  /* ===== SUBMIT / RESULTS ===== */
+  .submit-area {
+    text-align: center;
+    margin-top: 40px;
+  }
+  .btn {
+    padding: 14px 40px;
+    border-radius: 99px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(26,26,46,0.25);
+  }
+  .btn-primary:hover { background: #0f0f1e; transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    margin-left: 12px;
+  }
+  .btn-secondary:hover { background: var(--primary); color: #fff; }
+
+  /* ===== RESULTS PANEL ===== */
+  .results-panel {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 40px;
+    display: none;
+  }
+  .results-panel.show { display: block; }
+  .results-panel h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .score-big {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #f4a261;
+    margin: 16px 0 8px;
+    font-family: 'DM Serif Display', serif;
+  }
+  .score-sub { opacity: 0.7; font-size: 0.9rem; margin-bottom: 28px; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 480px;
+    margin: 0 auto 28px;
+  }
+  .score-cell {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+  .score-cell-val { font-size: 1.6rem; font-weight: 700; color: #f4a261; }
+  .score-cell-lbl { font-size: 0.75rem; opacity: 0.65; margin-top: 4px; }
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 99px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin: 36px 0 18px;
+    color: var(--primary);
+    padding-left: 16px;
+    border-left: 4px solid var(--accent);
+  }
+
+  /* ===== SUBJECT VIEW ===== */
+  .subject-view { display: none; }
+  .subject-view.active { display: block; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .site-header { padding: 24px 20px 20px; }
+    .site-header h1 { font-size: 1.6rem; }
+    .question-card { padding: 22px 18px; }
+    .score-grid { grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .score-big { font-size: 2.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <div class="header-meta">Технологија Дигиталне Графике и Интернет Обликовања</div>
+    <h1>Интерактивни <em>Тест</em></h1>
+    <div class="header-meta" style="margin-top:4px">Одаберите предмет и одговорите на питања</div>
+  </div>
+</header>
+
+<nav class="subject-nav">
+  <button class="subject-tab active" onclick="switchSubject('tio')">ТИО</button>
+  <button class="subject-tab" onclick="switchSubject('tdg')">ТДГ</button>
+  <button class="subject-tab" onclick="switchSubject('ip')">Интернет Програмирање</button>
+  <button class="subject-tab" onclick="switchSubject('vk')">Визуелне Комуникације</button>
+</nav>
+
+<div class="main">
+
+  <!-- ===== TIO ===== -->
+  <div id="view-tio" class="subject-view active">
+    <div id="results-tio" class="results-panel"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span id="prog-label-tio">Питања</span>
+        <span id="prog-pct-tio">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill-tio" style="width:0%"></div></div>
+    </div>
+    <div id="questions-tio"></div>
+    <div class="submit-area">
+      <button class="btn btn-primary" onclick="submitQuiz('tio')">Предај тест и погледај резултат</button>
+      <button class="btn btn-secondary" onclick="resetQuiz('tio')">Почни поново</button>
+    </div>
+  </div>
+
+  <!-- ===== TDG ===== -->
+  <div id="view-tdg" class="subject-view">
+    <div id="results-tdg" class="results-panel"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span id="prog-label-tdg">Питања</span>
+        <span id="prog-pct-tdg">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill-tdg" style="width:0%"></div></div>
+    </div>
+    <div id="questions-tdg"></div>
+    <div class="submit-area">
+      <button class="btn btn-primary" onclick="submitQuiz('tdg')">Предај тест и погледај резултат</button>
+      <button class="btn btn-secondary" onclick="resetQuiz('tdg')">Почни поново</button>
+    </div>
+  </div>
+
+  <!-- ===== IP ===== -->
+  <div id="view-ip" class="subject-view">
+    <div id="results-ip" class="results-panel"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span id="prog-label-ip">Питања</span>
+        <span id="prog-pct-ip">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill-ip" style="width:0%"></div></div>
+    </div>
+    <div id="questions-ip"></div>
+    <div class="submit-area">
+      <button class="btn btn-primary" onclick="submitQuiz('ip')">Предај тест и погледај резултат</button>
+      <button class="btn btn-secondary" onclick="resetQuiz('ip')">Почни поново</button>
+    </div>
+  </div>
+
+  <!-- ===== VK ===== -->
+  <div id="view-vk" class="subject-view">
+    <div id="results-vk" class="results-panel"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span id="prog-label-vk">Питања</span>
+        <span id="prog-pct-vk">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill-vk" style="width:0%"></div></div>
+    </div>
+    <div id="questions-vk"></div>
+    <div class="submit-area">
+      <button class="btn btn-primary" onclick="submitQuiz('vk')">Предај тест и погледај резултат</button>
+      <button class="btn btn-secondary" onclick="resetQuiz('vk')">Почни поново</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =============================================
+// QUESTION DATA
+// =============================================
+
+const QUESTIONS = {
+
+// =============================================
+// TIO – Технологија Интернет Обликовања
+// =============================================
+tio: [
+
+// --- VIŠESTRUKI IZBOR ---
+{
+  id:'TIO-15', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Величина фонта којим се пише за интернет је:',
+  options:['15pt-25pt','15pt-20pt','12pt-18pt','18pt-23pt'],
+  correct:0
+},
+{
+  id:'TIO-14', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Количина боја коју подржава PNG формат је:',
+  options:['10000','256','16 000 000','11500'],
+  correct:2
+},
+{
+  id:'TIO-28', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Канал који омогућава транспарентост код ПНГ формата зове се:',
+  options:['алфа','ргб','бета','омега'],
+  correct:0
+},
+{
+  id:'TIO-29', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Број слика у секунди које се користе да би анимација деловала реалније је:',
+  options:['16','18','20','24'],
+  correct:3
+},
+{
+  id:'TIO-37', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Идеалан проред у тексту за интернет је увећан од основне величине слова за:',
+  options:['1.0-1.05','1.5-1.8','1.2-1.5','1.0-1.2'],
+  correct:1
+},
+{
+  id:'TIO-42', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Странице прилагодљивог дизајна се дефинишу према:',
+  options:['дијагонали екрана','висини и ширини екрана','висини екрана','ширини екрана'],
+  correct:3
+},
+{
+  id:'TIO-89', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Ширина екрана за таблет у прилагодљивом дизајну је:',
+  options:['678 px','726 px','860 px','768 px'],
+  correct:3
+},
+{
+  id:'TIO-83', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Ширина екрана за мобилни уређај у прилагодљивом дизајну је:',
+  options:['320 px','256 px','420 px','376 px'],
+  correct:0
+},
+{
+  id:'TIO-54', subject:'ТИО', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Елемент сториборда НИЈЕː',
+  options:['субјекат','позадина','текстура','угао камере'],
+  correct:2
+},
+{
+  id:'TIO-20', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Људски ум има тенденцију да прво уочи облике на општи начин. Тај принцип назива се:',
+  options:['сталност','идентификација','мулти-стабилност','реификација'],
+  correct:1
+},
+{
+  id:'TIO-38', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'За прилагодљив дизајн вредности слика и мрежа се одређује у:',
+  options:['пикселима','милиметрима','процентима','инчима'],
+  correct:2
+},
+{
+  id:'TIO-49', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Интерактивни дизајн има у фокусу:',
+  options:['изглед стране','кретање по страни','рекламирање услуга','понашање корисника'],
+  correct:3
+},
+{
+  id:'TIO-50', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Писање садржаја на сајту има фокус на:',
+  options:['изглед стране','рекламирање','продају','корисника'],
+  correct:3
+},
+{
+  id:'TIO-70', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'У погледу брзине, најбрже апликације су:',
+  options:['веб','мобилне','хибридне','респонсивне'],
+  correct:1
+},
+{
+  id:'TIO-71', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'У погледу безбедности, најбезбедније апликације су:',
+  options:['веб','хибридне','респонсивне','мобилне'],
+  correct:3
+},
+{
+  id:'TIO-73', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Софтверски програм који је развијен за употребу на одређеној платформи или уређају, према приступу креирања назива се:',
+  options:['Нативна апликација','Хибридна апликација','Респонсивна апликација','Мобилна апликација'],
+  correct:0
+},
+{
+  id:'TIO-46', subject:'ТИО', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Да би се постигла идеална количина знакова са размаком у једном реду, када већ постоји 33, колико још је дозвољено места искористити за дозвољени максимум?',
+  options:['51','57','52','55'],
+  correct:3
+},
+
+// --- DOPUNA / KRATKI ODGOVOR ---
+{
+  id:'TIO-03', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Прототипи се разликују по __________________ .',
+  answer:'нивоу детаља',
+  answers:['нивоу детаља','нивоу детаља.']
+},
+{
+  id:'TIO-08', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Да би сајт брже и правилније радио, CSS се поставља ___________________.',
+  answer:'на врх кода',
+  answers:['на врх кода','на врх кода.','врх кода']
+},
+{
+  id:'TIO-09', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Да би сајт брже и правилније радио, празне линије кода ___________________.',
+  answer:'се бришу',
+  answers:['се бришу','се бришу.','бришу се']
+},
+{
+  id:'TIO-10', subject:'ТИО', type:'fill', points:2,
+  section:'Допуна реченица',
+  text:'Ако прототип нема опцију за људе са посебним потребама, онда он није ___________________.',
+  answer:'доступан',
+  answers:['доступан','доступан.']
+},
+{
+  id:'TIO-17', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Структура текста за интернет се пише и обликује по принципу ________________________.',
+  answer:'обрнуте пирамиде',
+  answers:['обрнуте пирамиде','обрнуте пирамиде.','обнуте пирамиде']
+},
+{
+  id:'TIO-18', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Када се одређује важност елемената по величини, облику и боји у дизајну, то се зове ______________________.',
+  answer:'хијерархија',
+  answers:['хијерархија','хијерархија.']
+},
+{
+  id:'TIO-19', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'По Гешталт психологији, ум има тежњу да види ________________________.',
+  answer:'ширу слику (целину)',
+  answers:['ширу слику','целину','ширу слику (целину)','целину/ширу слику']
+},
+{
+  id:'TIO-31', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Када можемо да комуницирамо преко сајта, тај дизајн се зове _________________________________________.',
+  answer:'интерактивни дизајн',
+  answers:['интерактивни дизајн','интерактивни дизајн.']
+},
+{
+  id:'TIO-32', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Када интернет страницу на свим уређајима видимо исто, такав дизајн је ________________________________________.',
+  answer:'прилагодљив',
+  answers:['прилагодљив','прилагодљив.','прилагодљиви дизајн']
+},
+{
+  id:'TIO-34', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Подаци код динамичких веб сајтова се смештају у _________________________________________________.',
+  answer:'базу података',
+  answers:['базу података','базу података.','базе података']
+},
+{
+  id:'TIO-35', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Сајтови који не захтевају базу података називају се ______________________________________.',
+  answer:'статички',
+  answers:['статички','статичким','статичке','статички сајтови','статички веб сајтови']
+},
+{
+  id:'TIO-36', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Идеална архитектура сајта се прави по принципу _________________________________________________.',
+  answer:'пирамиде',
+  answers:['пирамиде','принципу пирамиде']
+},
+{
+  id:'TIO-41', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Тачке прелома према стилу у прилагодљивом дизајну се називају ________________________________________.',
+  answer:'breakpoints',
+  answers:['breakpoints','точке прелома','брекпоинти','тачке прелома']
+},
+{
+  id:'TIO-45', subject:'ТИО', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Ако је кориснички интерфејс једноставан за корисника, каже се да је ____________________________________.',
+  answer:'употребљив',
+  answers:['употребљив','употребљив.','user friendly','user-friendly']
+},
+{
+  id:'TIO-07', subject:'ТИО', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Ако има 9 слика које описују покрет у програму за анимацију које се приказују на временској линији, колико их је још потребно у једној секунди да се прикажу за реалистичан доживљај те анимације?',
+  answer:'15',
+  answers:['15','15 слика']
+},
+{
+  id:'TIO-11', subject:'ТИО', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Користећи максимално увећану дозвољену вредност за интернет проред, колики ће бити проред ако је текст величине 25pt-a?',
+  answer:'36pt (= 25 × 1.8 / 1.44)',
+  answers:['36','36pt','36 pt','36pt-a','36 pt-a']
+},
+{
+  id:'TIO-12', subject:'ТИО', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Користећи максимално увећану дозвољену вредност за H2 интернет наслов, колико ће наслов бити велики ако је текст величине 20pt-a?',
+  answer:'36pt (= 20 × 1.8)',
+  answers:['36','36pt','36 pt','36pt-a','36 pt-a']
+},
+{
+  id:'TIO-13', subject:'ТИО', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Користећи максимално увећану дозвољену вредност за H1 интернет наслов, колико ће наслов бити велики ако је текст величине 16pt-a?',
+  answer:'32pt (= 16 × 2)',
+  answers:['32','32pt','32 pt','32pt-a','32 pt-a']
+},
+{
+  id:'TIO-06', subject:'ТИО', type:'fill', points:1,
+  section:'Кратак одговор',
+  text:'Да би прототип био употребљив, како мора да оствари циљ? __________________ и ____________________.',
+  answer:'брзо и ефикасно',
+  answers:['брзо и ефикасно','ефикасно и брзо']
+},
+{
+  id:'TIO-22', subject:'ТИО', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Навести врсте преговарања по облику (2 врсте):',
+  answer:'Дистрибутивно (затворено) и Интегративно (отворено)',
+  answers:['дистрибутивно','дистрибутивно и интегративно','интегративно']
+},
+{
+  id:'TIO-27', subject:'ТИО', type:'fill', points:1,
+  section:'Кратак одговор',
+  text:'Навести врсте компресије (2 врсте):',
+  answer:'Компресија без губитка и компресија са губитком',
+  answers:['без губитка','са губитком','компресија без губитка','компресија са губитком','lossless','lossy']
+},
+],
+
+
+// =============================================
+// TDG – Технологија Дигиталне Графике
+// =============================================
+tdg: [
+
+// --- VIŠESTRUKI IZBOR ---
+{
+  id:'TDG-40', subject:'ТДГ', type:'mc', points:0.5,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Векторска графика заснива се на:',
+  options:['геометрији','пикселима','битмапама'],
+  correct:0
+},
+{
+  id:'TDG-41', subject:'ТДГ', type:'mc', points:0.5,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Векторска графика заснива се на:',
+  options:['математичким облицима','математичким функцијама','законима физике'],
+  correct:0
+},
+{
+  id:'TDG-53', subject:'ТДГ', type:'mc', points:0.5,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Програм за векторску графику је:',
+  options:['Adobe Photoshop','Adobe Illustrator','Adobe InDesign'],
+  correct:1
+},
+{
+  id:'TDG-90', subject:'ТДГ', type:'mc', points:0.5,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Програм који се користи за обраду битмапа је:',
+  options:['Adobe Photoshop','Adobe Illustrator','Adobe InDesign'],
+  correct:0
+},
+{
+  id:'TDG-2', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Појам www дефинише се као:',
+  options:['синоним за интернет','светска мрежа компјутера','скуп електронских презентација доступних на интернету'],
+  correct:2
+},
+{
+  id:'TDG-12', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Серифи су:',
+  options:['украси на словима','положени елементи на крајевима основних елемената слова','спајајући елементи слова'],
+  correct:1
+},
+{
+  id:'TDG-13', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Курзив је:',
+  options:['назив за облик лика слова','назив за мала слова у типографији','назив за рукописно писмо'],
+  correct:0
+},
+{
+  id:'TDG-20', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Појам рез писма односи се на:',
+  options:['величину слова','гарнитуру писма','слику слова'],
+  correct:2
+},
+{
+  id:'TDG-23', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Контраст писма дефинише се као:',
+  options:['однос дебљине и дужине лика слова','однос ширине и дужине лика слова','однос дебљине основних и спајајућих линија'],
+  correct:2
+},
+{
+  id:'TDG-24', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Пример правилно употребљених наводница је:',
+  options:['"текст"','„tekst"','„текст"'],
+  correct:2
+},
+{
+  id:'TDG-25', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Дивиз је црта која се користи:',
+  options:['између нумеричких ознака година','код поделе речи на слогове','у управном говору'],
+  correct:1
+},
+{
+  id:'TDG-36', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Коректура је:',
+  options:['уређивање текста','исправка лекторских грешака','исправка типографских грешака'],
+  correct:2
+},
+{
+  id:'TDG-49', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Векторска графика састоји се од:',
+  options:['пиксела','путања','квадратића'],
+  correct:1
+},
+{
+  id:'TDG-50', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Векторска графика дефинисана је:',
+  options:['2D тачкама','3D тачкама','Пикселима'],
+  correct:0
+},
+{
+  id:'TDG-51', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Безијерове криве користе се за израду:',
+  options:['полигона','глатких површина','изломљених линија'],
+  correct:1
+},
+{
+  id:'TDG-55', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Када опцртавамо битмапу векторима, користимо:',
+  options:['белу испуну, црни оквир','провидну испуну, црни оквир','испуну у боји, безбојни оквир'],
+  correct:1
+},
+{
+  id:'TDG-57', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Direct Selection је алат у програму за векторску графику који служи за:',
+  options:['маскирање објекта','означавање објекта','означавање тачке'],
+  correct:2
+},
+{
+  id:'TDG-65', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Екстензије ai, cdr, eps су формати за запис у програмима за:',
+  options:['обраду текста','векторску графику','растерску графику'],
+  correct:1
+},
+{
+  id:'TDG-67', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Резолуција битмапе представља се као:',
+  options:['број пиксела','број бинарних цифара','исти број пиксела по x и y оси'],
+  correct:2
+},
+{
+  id:'TDG-72', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'1-битне слике у рачунару имају:',
+  options:['2 степена сивог','8 степени сивог','1 степен сивог'],
+  correct:0
+},
+{
+  id:'TDG-73', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'8-битне слике у рачунару имају:',
+  options:['8 степени сивог','256 степени сивог','2 степена сивог'],
+  correct:1
+},
+{
+  id:'TDG-74', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Број канала је:',
+  options:['4 за скенере','3 за скенере','3 за штампу'],
+  correct:2
+},
+{
+  id:'TDG-88', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Опција Constrain Proportions у програму за обраду битмапа омогућава:',
+  options:['промену висине слике пропорционално промени њене ширине','промену величине слике пропорционално броју пиксела','промену резолуције пропорционално броју пиксела'],
+  correct:0
+},
+{
+  id:'TDG-94', subject:'ТДГ', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Бојени систем у ком су нијансе формиране у континуитету у виду сфере без скокова, назива се:',
+  options:['CIELab бојени систем','XYZ бојени систем','Манселов бојени систем'],
+  correct:2
+},
+{
+  id:'TDG-4', subject:'ТДГ', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Учесник корисничко-послужитељског модела који има динамичку IP адресу има следећу улогу:',
+  options:['прикупља податке','преузима податке','прикупља и организује податке','користи податке'],
+  correct:1
+},
+{
+  id:'TDG-42', subject:'ТДГ', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Ако се повећа слика у векторском облику, то ће као последицу имати:',
+  options:['нарушавање квалитета слике','смањење резолуције слике','непромењен квалитет слике','повећање резолуције слике'],
+  correct:2
+},
+{
+  id:'TDG-47', subject:'ТДГ', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'За дигиталну фотографију и слике са великим бројем боја и детаља НЕ треба користити:',
+  options:['растерску графику','Adobe Photoshop','векторску графику'],
+  correct:2
+},
+{
+  id:'TDG-48', subject:'ТДГ', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'За креирање фонтова и елемената за рекламе треба користити:',
+  options:['векторску графику','растерску графику','Adobe Photoshop'],
+  correct:0
+},
+{
+  id:'TDG-78', subject:'ТДГ', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Ако слику скенирамо жељеном резолуцијом, а потом у програму за обраду битмапе повећамо величину слике, последице ће бити:',
+  options:['резолуција битмапе ће се повећати 2 пута и нарушиће се квалитет слике','резолуција битмапе ће се повећати 2 пута и неће нарушити квалитет слике','резолуција битмапе ће се смањити 2 пута и нарушиће се квалитет слике','резолуција битмапе ће се смањити 2 пута и неће нарушити квалитет слике'],
+  correct:2
+},
+
+// --- DOPUNA ---
+{
+  id:'TDG-82', subject:'ТДГ', type:'fill', points:0.5,
+  section:'Допуна реченица',
+  text:'Layers палета у програму за обраду битмапа омогућава рад са __________________________ на којима су елементи које обрађујемо.',
+  answer:'слојевима',
+  answers:['слојевима','слојеви','слоjevima']
+},
+{
+  id:'TDG-1', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'IP адреса је јединствена адреса сваког рачунара неопходна за комуникацију са другим рачунарима у мрежи. Завршите: IP адреса је ___________________________________ сваког рачунара.',
+  answer:'јединствена адреса',
+  answers:['јединствена адреса','уникатна адреса','јединствени идентификатор']
+},
+{
+  id:'TDG-69', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Дигитални запис слике у рачунару, називамо ________________________.',
+  answer:'битмапа',
+  answers:['битмапа','битмапа.','bitmap']
+},
+{
+  id:'TDG-68', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Уређај који светлосне информације са фотографије преводи у бинарни систем рачунара, називамо ________________________.',
+  answer:'скенер',
+  answers:['скенер','скенер.','scanner']
+},
+{
+  id:'TDG-80', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'За опсецање слике, користи се алат _______________________________.',
+  answer:'Crop Tool',
+  answers:['crop tool','crop','кроп','crop tool.']
+},
+{
+  id:'TDG-81', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Палета у програму за обраду битмапа у којој се памти свака акција и потез, назива се _______________________________.',
+  answer:'History',
+  answers:['history','хисторy','историjа','history panel']
+},
+{
+  id:'TDG-84', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'У програму за обраду битмапа, за превођење слике у боји у црно-белу, користимо опцију _____________________________.',
+  answer:'Desaturate',
+  answers:['desaturate','grayscale','desaturate.']
+},
+{
+  id:'TDG-95', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Начин компресије битмапе са губитком квалитета је _______________.',
+  answer:'JPEG / lossy',
+  answers:['jpeg','jpg','lossy','jpeg kompresija']
+},
+{
+  id:'TDG-92', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Начин за дефинисање, стварање и визуализацију боје у рачунару, називамо _____________________________________________.',
+  answer:'бојени систем (color model)',
+  answers:['бојени систем','color model','bojeni sistem','систем боја']
+},
+{
+  id:'TDG-58', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'За фино подешавање кривих линија у програму за векторску графику, користимо алат _______________________________________.',
+  answer:'Direct Selection Tool',
+  answers:['direct selection tool','direct selection','direct selection tool.']
+},
+{
+  id:'TDG-64', subject:'ТДГ', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Да би објединили више објеката у једну целину да се не померају, у векторском програму користимо опцију ______________________________________.',
+  answer:'Group',
+  answers:['group','group.','груп','група']
+},
+],
+
+
+// =============================================
+// IP – Интернет Програмирање
+// =============================================
+ip: [
+
+// --- VIŠESTRUKI IZBOR ---
+{
+  id:'IP-01', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Изабрати исправно написан HTML елемент који повезује HTML документ са екстерним CSS документом:',
+  options:['<link src="stylesheet" href="stilovi.css">','<link rel="stylesheet" href="stilovi.css">','<link rel="stylesheet" src="stilovi.css">'],
+  correct:1
+},
+{
+  id:'IP-02', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Изабрати одговарајући HTML елемент да бисмо постигли да наслов буде најнижег нивоа – најситнији:',
+  options:['<h6>Naslov<h6/>','<h6>Naslov</h6>','<h1>Naslov</h1>','<h1>Naslov<h1/>'],
+  correct:1
+},
+{
+  id:'IP-10', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Која величина слова се постиже дефинисањем стила font-size: 2em;?',
+  options:['Два инча.','Два пута 12 типографских тачака.','Двоструко већа од тренутне величине фонта.','Два процента већи од тренутне величине.'],
+  correct:2
+},
+{
+  id:'IP-11', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Чему служе CSS селектори?',
+  options:['Одређују које CSS особине треба применити на дати HTML елемент.','Одређују HTML елементе на које ће се примењивати CSS особине.','Одређују који HTML елементи се могу смештати у друге HTML елементе.','За селектовање делова HTML документа.'],
+  correct:1
+},
+{
+  id:'IP-17', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Који HTML атрибут се користи да би поље за унос података било обавезно за попуњавање?',
+  options:['placeholder','required','validate','completed'],
+  correct:1
+},
+{
+  id:'IP-26', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'80% vh је?',
+  options:['80% у односу на величину фонта.','80% у односу на висину прозора било ког екрана корисника.','80% величине сајта.'],
+  correct:1
+},
+{
+  id:'IP-45', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Који резултат се добија у променљивима x, y, z после сабирања:\nlet x = 10 + 5;\nlet y = "10" + 5;\nlet z = 5 + "10";',
+  options:['x=15, y=105, z=510','x=15, y=15, z=15','x=15, y=15, z=510','x=15, y=105, z=15'],
+  correct:0
+},
+{
+  id:'IP-13', subject:'ИП', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Које блокове треба стилизовати користећи КЛАСУ (у ситуацији где блок 2 је јединствен, а блокови 1, 4, 5 се понављају)?',
+  options:['Блокове 3 и 2','Блокове 4 и 5','Блокове 1, 4 и 5','Блок 2'],
+  correct:2
+},
+{
+  id:'IP-14', subject:'ИП', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Које блокове треба стилизовати користећи ИДЕНТИФИКАТОР (у ситуацији где блок 2 је јединствен)?',
+  options:['Блок 2','Блокове 4 и 5','Блокове 3 и 2','Блокове 1, 4 и 5'],
+  correct:0
+},
+{
+  id:'IP-18', subject:'ИП', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Коју CSS особину треба користити за распоред HTML елемената по мрежи (grid layout)?',
+  options:['display: flex;','display: grid;','display: block','display: inline'],
+  correct:1
+},
+
+// --- DOPUNA ---
+{
+  id:'IP-03', subject:'ИП', type:'fill', points:1,
+  section:'Кратак одговор',
+  text:'Који HTML елемент користити да би се број 2 у формули H₂O поставио у положај индекса? (написати само назив елемента без < >)',
+  answer:'sub',
+  answers:['sub','<sub>']
+},
+{
+  id:'IP-38', subject:'ИП', type:'fill', points:1,
+  section:'Допуна кода',
+  text:'HTML елемент додељен променљивој naslov, додати родитељ-елементу са променљивом holder:\nholder.________(naslov);',
+  answer:'appendChild',
+  answers:['appendchild','appendchild(naslov)','appendChild']
+},
+{
+  id:'IP-41', subject:'ИП', type:'fill', points:1,
+  section:'Допуна кода',
+  text:'Уз помоћ JavaScript-а написати линију кода која променљивој niz додаје нови низ niz2:\n(Написати само ту линију кода)',
+  answer:'niz = niz.concat(niz2)',
+  answers:['concat','niz.concat(niz2)','niz = niz.concat(niz2)','niz.push(...niz2)']
+},
+{
+  id:'IP-16', subject:'ИП', type:'fill', points:1,
+  section:'Допуна кода',
+  text:'Користећи CSS атрибуте и вредности, стилизовати хиперлинк да буде приказан без подвлачења:\ntext-______: ______;',
+  answer:'text-decoration: none',
+  answers:['none','text-decoration: none','decoration: none','text-decoration:none']
+},
+{
+  id:'IP-37', subject:'ИП', type:'fill', points:1.5,
+  section:'Допуна кода',
+  text:'Уз помоћ JavaScript-а направити HTML елемент <h1>. Референцу <h1> елемента додели променљивој naslov:\n______ naslov = _________.________Element(______);',
+  answer:'let naslov = document.createElement("h1")',
+  answers:['document.createelement','createelement','let naslov = document.createElement("h1")','const naslov = document.createElement("h1")']
+},
+{
+  id:'IP-12', subject:'ИП', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Дугмад на страни су HTML елементи истог типа у истом блоку. Дугме „Улогуј се" је одмакнуто десно. Зашто?',
+  options:['HTML елементи се не могу овако позиционирати у истом блоку.','За дугме Улогуј се постављено је float:right, а за остала четири float:left.','Довољно је за дугме Улогуј се поставити float:right.','Довољно је за остала четири дугмета поставити float:left.'],
+  correct:2
+},
+],
+
+
+// =============================================
+// VK – Визуелне Комуникације
+// =============================================
+vk: [
+
+// --- VIŠESTRUKI IZBOR ---
+{
+  id:'ВК-7', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Стил који има високу функционалност и естетику је:',
+  options:['геометријски стил','чист стил','једноставан стил','функционалан стил'],
+  correct:1
+},
+{
+  id:'ВК-22', subject:'ВК', type:'mc', points:1,
+  section:'Вишеструки избор – један тачан одговор',
+  text:'Познати економичан постер за „Bouillon cub" (супу у коцки са цртежом бика) креирао је:',
+  options:['Жил Шере','Вилијем Морис','Леонето Капело','Пол Кле'],
+  correct:2
+},
+{
+  id:'ВК-23', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Уједињењем уметности, ручне израде и индустрије 1919. године настаје правац:',
+  options:['Баухаус','Поп Арт','Сецесија','Арт деко'],
+  correct:0
+},
+{
+  id:'ВК-24', subject:'ВК', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Пол Кле и Василиј Кандински су били:',
+  options:['уметници Поп Арт периода','чланови Артс&Крафтс покрета','представници Дада покрета','професори Баухаус школе'],
+  correct:3
+},
+{
+  id:'ВК-25', subject:'ВК', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Де Стил правац је био у периоду од:',
+  options:['1917–1931. године','1914–1920. године','1919–1935. године','1920–1931. године'],
+  correct:0
+},
+{
+  id:'ВК-26', subject:'ВК', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Алфонс Муха је био дизајнер правца:',
+  options:['Де Стил','Поп-арт','Баухаус','Арт Нуво'],
+  correct:3
+},
+{
+  id:'ВК-28', subject:'ВК', type:'mc', points:1,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Руски апстрактни уметник Ел Лисицки је био уметник:',
+  options:['Лепе епохе','Поп Арта','Дада покрета','Баухаус школе'],
+  correct:2
+},
+{
+  id:'ВК-31', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Рој Лихтенштајн, Клаус Олденбург и Енди Ворхол су уметници правца:',
+  options:['Баухаус','Де Стил','Арт Нуво','Поп арт'],
+  correct:3
+},
+{
+  id:'ВК-42', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Када се дизајнира амбалажа за лекове, препоручује се:',
+  options:['хоризонтална композиција','пирамидална композиција','кружна композиција','вертикална композиција'],
+  correct:0
+},
+{
+  id:'ВК-43', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – jedan tačan odgovor',
+  text:'Када се дизајнира површина која треба да има породичну атмосферу, препоручује се:',
+  options:['вертикална композиција','пирамидална композиција','кружна композиција','централна композиција'],
+  correct:2
+},
+{
+  id:'ВК-52', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – Гешталт принципи',
+  text:'Ако ум бира између два перципирајућа елемента и заустави се на доминантном, тај принцип Гешталта назива се:',
+  options:['сталност','идентификација','реификација','мулти-стабилност'],
+  correct:3
+},
+{
+  id:'ВК-53', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – Гешталт принципи',
+  text:'Ако се познати предмет мења у сразмери, ротира или се помиче, а ум га перципира и распознаје, тај принцип Гешталта назива се:',
+  options:['сталност','мулти-стабилност','идентификација','реификација'],
+  correct:0
+},
+{
+  id:'ВК-54', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – Гешталт принципи',
+  text:'Ако ум перципира предмет коме недостају делови и препозна га, тај принцип Гешталта назива се:',
+  options:['идентификација','сталност','мулти-стабилност','реификација'],
+  correct:3
+},
+{
+  id:'ВК-55', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – Гешталт принципи',
+  text:'Ако ум перципира облике на општи начин, тај принцип Гешталта назива се:',
+  options:['сталност','идентификација','мулти-стабилност','реификација'],
+  correct:1
+},
+{
+  id:'ВК-62', subject:'ВК', type:'mc', points:2,
+  section:'Вишеструки избор – Стилови у дизајну',
+  text:'Метафоричан стил је:',
+  options:['Креативни стил','Флорални стил','Уникатан стил','Функционални стил'],
+  correct:1
+},
+
+// --- DOPUNA ---
+{
+  id:'ВК-1', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Хералдика је ____________________________________________________________.',
+  answer:'наука о грбовима',
+  answers:['наука о грбовима','наука о грбовима.','наука о хербовима']
+},
+{
+  id:'ВК-2', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Композиција која описује кретање је ______________________________________.',
+  answer:'дијагонална',
+  answers:['дијагонална','дијагонална.']
+},
+{
+  id:'ВК-3', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Композиција која описује раст је _________________________________.',
+  answer:'пирамидална (троугаона)',
+  answers:['пирамидална','троугаона','пирамидална (троугаона)']
+},
+{
+  id:'ВК-4', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Композиција која описује јединство је ________________________________.',
+  answer:'кружна',
+  answers:['кружна','кружна.']
+},
+{
+  id:'ВК-5', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Композиција која описује доминантност је ________________________________.',
+  answer:'вертикална',
+  answers:['вертикална','вертикална.']
+},
+{
+  id:'ВК-6', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Композиција која описује пасивност је ________________________________.',
+  answer:'хоризонтална',
+  answers:['хоризонтална','хоризонтална.']
+},
+{
+  id:'ВК-8', subject:'ВК', type:'fill', points:2,
+  section:'Допуна реченица',
+  text:'Ако стил својом поруком нарушава морал друштва, назива се ___________________________________.',
+  answer:'ретроградни стајлинг / кич',
+  answers:['ретроградни','кич','retrogradni','ретроградни стајлинг']
+},
+{
+  id:'ВК-11', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Пиктограми су _____________________________________________.',
+  answer:'сликовно писмо',
+  answers:['сликовно писмо','сликовно писмо.']
+},
+{
+  id:'ВК-12', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Бренд настаје када ____________________________________.',
+  answer:'производу и услузи дајемо људске особине',
+  answers:['производу дајемо људске особине','услузи дајемо људске особине','дајемо људске особине']
+},
+{
+  id:'ВК-13', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Када визуалу додајемо биљке, животиње, хумор или маскоту, на тај начин креира се ______________________________.',
+  answer:'хумани фактор',
+  answers:['хумани фактор','хумани фактор.']
+},
+{
+  id:'ВК-15', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Манипулација слова и текста у креативне сврхе зове се __________________________.',
+  answer:'креативна типографија',
+  answers:['креативна типографија','креативна типографија.']
+},
+{
+  id:'ВК-20', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Претеча логотипа, у 19. веку као облик статуса били су __________________________.',
+  answer:'монограми',
+  answers:['монограми','монограми.']
+},
+{
+  id:'ВК-27', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Дада покрет настао је 1916. године у _________________, и 1918. године у ___________________.',
+  answer:'Цириху и Паризу',
+  answers:['цириху','паризу','цириху и паризу','Цириху','Паризу']
+},
+{
+  id:'ВК-29', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'После 1. светског рата, фотомонтажа и колаж техника се користила на плакатима ________________________________________.',
+  answer:'Дада покрета',
+  answers:['дада покрета','дада','дада покрета.','Дада']
+},
+{
+  id:'ВК-30', subject:'ВК', type:'fill', points:2,
+  section:'Допуна реченица',
+  text:'Де Стил уметнички правац је настао у _______________________, и други назив за Арт Нуво је _______________________.',
+  answer:'Холандији; Сецесија',
+  answers:['холандији','сецесија','холандија','netherlands']
+},
+{
+  id:'ВК-33', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Скуп прецизно дефинисаних позиција визуала, логотипа, боја и типографије унутар фирме зове се _________________________.',
+  answer:'књига стандарда',
+  answers:['књига стандарда','knjiga standarda','brand book']
+},
+{
+  id:'ВК-34', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Две боје које стоје насупрот једна другој у кругу боја зову се _________________________________________.',
+  answer:'комплементарне боје',
+  answers:['комплементарне боје','комплементарне','complementary']
+},
+{
+  id:'ВК-35', subject:'ВК', type:'fill', points:0.5,
+  section:'Допуна реченица – Комплементарне боје',
+  text:'Комплементарна боја од плаве је _________________________________________.',
+  answer:'наранџаста',
+  answers:['наранџаста','narandzasta','orange']
+},
+{
+  id:'ВК-36', subject:'ВК', type:'fill', points:0.5,
+  section:'Допуна реченица – Комплементарне боје',
+  text:'Комплементарна топла боја љубичастој је _________________________________________.',
+  answer:'жута',
+  answers:['жута','žuta','yellow']
+},
+{
+  id:'ВК-37', subject:'ВК', type:'fill', points:0.5,
+  section:'Допуна реченица – Комплементарне боје',
+  text:'Комплементарна топла боја зеленој је _________________________________________.',
+  answer:'црвена',
+  answers:['црвена','crvena','red']
+},
+{
+  id:'ВК-39', subject:'ВК', type:'fill', points:2,
+  section:'Допуна реченица',
+  text:'Школа психологије која је развила теорију перцепције зове се _________________________________________.',
+  answer:'Гешталт',
+  answers:['гешталт','gestalt','Gestalt']
+},
+{
+  id:'ВК-57', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица – Светлост и сенка',
+  text:'Минималистичан дизајн без дубине и сенки назива се _________________________________________.',
+  answer:'раван дизајн',
+  answers:['раван дизајн','flat design','раван дизајн.']
+},
+{
+  id:'ВК-58', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица – Светлост и сенка',
+  text:'Светлина је један од елемената за _____________________ у дизајну.',
+  answer:'истицање (акцентовање)',
+  answers:['истицање','акцентовање','istицање','акценат']
+},
+{
+  id:'ВК-60', subject:'ВК', type:'fill', points:0.5,
+  section:'Допуна реченица – Стилови',
+  text:'Стил где постоји само један примерак производа назива се ________________________________.',
+  answer:'уникатан стил',
+  answers:['уникатан стил','уникатан','unikatan']
+},
+{
+  id:'ВК-61', subject:'ВК', type:'fill', points:0.5,
+  section:'Допуна реченица – Стилови',
+  text:'Флорални и геометријски стил се називају још и ______________________________.',
+  answer:'метафоричан стил',
+  answers:['метафоричан стил','метафоричан','метафоричан стил.']
+},
+{
+  id:'ВК-63', subject:'ВК', type:'fill', points:2,
+  section:'Допуна реченица – Стилови',
+  text:'Ако је плакат сачињен од основних информација и нема елементе естетике у себи, његов стил назива се ________________________________________.',
+  answer:'функционалан стил',
+  answers:['функционалан стил','функционалан','функционални стил']
+},
+{
+  id:'ВК-66', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'Наука која проучава знакове и симболе и њихов утицај на комуникацију и језик назива се ________________________________.',
+  answer:'Семиотика',
+  answers:['семиотика','semiotika','Семиотика']
+},
+{
+  id:'ВК-67', subject:'ВК', type:'fill', points:1,
+  section:'Допуна реченица',
+  text:'За дизајнирање лајоута странице или композиције штампаног рада дизајнер користи ________________________________________________________________.',
+  answer:'невидљиве мреже',
+  answers:['невидљиве мреже','мреже','grid','невидљиве мреже.']
+},
+{
+  id:'ВК-9', subject:'ВК', type:'fill', points:2,
+  section:'Кратак одговор',
+  text:'Које врсте визуелних метафора постоје? (навести обе)',
+  answer:'Чисте и мешовите метафоре',
+  answers:['чисте','мешовите','чисте и мешовите','чисте метафоре','мешовите метафоре']
+},
+{
+  id:'ВК-10', subject:'ВК', type:'fill', points:1,
+  section:'Кратак одговор',
+  text:'Мешовита метафора настаје када _____________________________________________ .',
+  answer:'предмету или услузи тражимо парове/синониме',
+  answers:['тражимо парове','тражимо синониме','парове','синониме','предмету тражимо парове']
+},
+{
+  id:'ВК-32', subject:'ВК', type:'fill', points:3,
+  section:'Кратак одговор',
+  text:'Елементи кадрирања су: ______________________, ______________________ и __________________________.',
+  answer:'простор, облици и линије',
+  answers:['простор','облици','линије','простор облици линије']
+},
+{
+  id:'ВК-40', subject:'ВК', type:'fill', points:4,
+  section:'Кратак одговор – Гешталт',
+  text:'По Гешталт психолошким начелима, навести 4 закона који утичу на перцепцију (идентификација, реификација, мулти-стабилност и...):',
+  answer:'Идентификација, Реификација, Мулти-стабилност и Сталност',
+  answers:['сталност','идентификација','реификација','мулти-стабилност']
+},
+{
+  id:'ВК-64', subject:'ВК', type:'fill', points:3,
+  section:'Кратак одговор',
+  text:'Циљеви визуелних комуникација могу бити ________________________________, _____________________________ , ___________________________________ .',
+  answer:'информативни, експресивни, прагматични',
+  answers:['информативни','експресивни','прагматични','informativni']
+},
+{
+  id:'ВК-68', subject:'ВК', type:'fill', points:4,
+  section:'Кратак одговор',
+  text:'Визуелна хијерархија креира се: __________________________________, _________________________________, __________________________________, _________________________________ .',
+  answer:'величином, обликом, бојом, контрастом',
+  answers:['величином','обликом','бојом','контрастом']
+},
+{
+  id:'ВК-69', subject:'ВК', type:'fill', points:1.5,
+  section:'Кратак одговор',
+  text:'Основни аспекти дизајнирања знака и логоа су (3 ставке):',
+  answer:'Боја, Облик, Садржај',
+  answers:['боја','облик','садржај','боја облик садржај']
+},
+]
+
+};
+// =============================================
+
+const state = {};
+['tio','tdg','ip','vk'].forEach(s => { state[s] = { answered: 0, submitted: false }; });
+
+function normalize(str) {
+  return str.toLowerCase()
+    .replace(/[.,!?;:]/g,'')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function checkFill(userInput, answers) {
+  const u = normalize(userInput);
+  return answers.some(a => u.includes(normalize(a)) || normalize(a).includes(u) && u.length > 2);
+}
+
+function switchSubject(subj) {
+  document.querySelectorAll('.subject-tab').forEach((t,i) => {
+    const subjects = ['tio','tdg','ip','vk'];
+    t.classList.toggle('active', subjects[i] === subj);
+  });
+  document.querySelectorAll('.subject-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+subj).classList.add('active');
+}
+
+function updateProgress(subj) {
+  const qs = QUESTIONS[subj];
+  const answered = state[subj].answered;
+  const pct = Math.round(answered / qs.length * 100);
+  document.getElementById('prog-label-'+subj).textContent = `${answered} / ${qs.length} питања`;
+  document.getElementById('prog-pct-'+subj).textContent = pct + '%';
+  document.getElementById('prog-fill-'+subj).style.width = pct + '%';
+}
+
+function renderQuestions(subj) {
+  const container = document.getElementById('questions-'+subj);
+  const qs = QUESTIONS[subj];
+  let currentSection = '';
+  let html = '';
+
+  qs.forEach((q, idx) => {
+    if (q.section !== currentSection) {
+      currentSection = q.section;
+      html += `<div class="section-header">${currentSection}</div>`;
+    }
+
+    html += `<div class="question-card" id="card-${subj}-${idx}">
+      <div class="q-header">
+        <div class="q-number">${idx+1}</div>
+        <div style="flex:1">
+          <div class="q-meta">
+            <span class="q-badge badge-subject">${q.subject} – ${q.id}</span>
+            <span class="q-badge badge-points">${q.points} ${q.points===1?'бод':'бода/а'}</span>
+          </div>
+          <div class="q-text">${q.text.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>`;
+
+    if (q.type === 'mc') {
+      html += `<div class="options">`;
+      q.options.forEach((opt, oi) => {
+        html += `<label class="option-label" id="opt-${subj}-${idx}-${oi}">
+          <input type="radio" name="q-${subj}-${idx}" value="${oi}" onchange="handleMC('${subj}',${idx},${oi})">
+          ${opt}
+        </label>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div class="fill-wrap">
+        <textarea class="fill-input" id="fill-${subj}-${idx}" 
+          placeholder="Упишите одговор овде..." 
+          oninput="handleFillInput('${subj}',${idx})"
+          rows="2"></textarea>
+        <div class="fill-hint">Упишите одговор и притисните Предај тест да видите резултат.</div>
+      </div>`;
+    }
+
+    html += `<div class="answer-reveal" id="reveal-${subj}-${idx}"></div>`;
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+  updateProgress(subj);
+}
+
+function handleMC(subj, idx, chosen) {
+  if (state[subj].submitted) return;
+  if (!state[subj][idx+'_answered']) {
+    state[subj][idx+'_answered'] = true;
+    state[subj].answered++;
+    updateProgress(subj);
+  }
+  state[subj][idx+'_choice'] = chosen;
+}
+
+function handleFillInput(subj, idx) {
+  const val = document.getElementById('fill-'+subj+'-'+idx).value;
+  const wasAnswered = state[subj][idx+'_answered'];
+  if (val.trim().length > 0 && !wasAnswered) {
+    state[subj][idx+'_answered'] = true;
+    state[subj].answered++;
+    updateProgress(subj);
+  } else if (val.trim().length === 0 && wasAnswered) {
+    state[subj][idx+'_answered'] = false;
+    state[subj].answered--;
+    updateProgress(subj);
+  }
+}
+
+function submitQuiz(subj) {
+  state[subj].submitted = true;
+  const qs = QUESTIONS[subj];
+  let totalPoints = 0, earnedPoints = 0, correct = 0, wrong = 0, skipped = 0;
+
+  qs.forEach((q, idx) => {
+    totalPoints += q.points;
+    const card = document.getElementById('card-'+subj+'-'+idx);
+    const reveal = document.getElementById('reveal-'+subj+'-'+idx);
+
+    if (q.type === 'mc') {
+      const choice = state[subj][idx+'_choice'];
+      if (choice === undefined) {
+        skipped++;
+        reveal.className = 'answer-reveal wrong-reveal show';
+        reveal.innerHTML = `⏭ Прескочено. Тачан одговор: <strong>${q.options[q.correct]}</strong>`;
+        card.classList.add('answered-wrong');
+      } else if (choice === q.correct) {
+        correct++;
+        earnedPoints += q.points;
+        reveal.className = 'answer-reveal correct-reveal show';
+        reveal.innerHTML = `✓ Тачно! (+${q.points} ${q.points===1?'бод':'бода'})`;
+        card.classList.add('answered-correct');
+        document.getElementById(`opt-${subj}-${idx}-${choice}`).classList.add('correct-opt');
+      } else {
+        wrong++;
+        reveal.className = 'answer-reveal wrong-reveal show';
+        reveal.innerHTML = `✗ Нетачно. Тачан одговор: <strong>${q.options[q.correct]}</strong>`;
+        card.classList.add('answered-wrong');
+        document.getElementById(`opt-${subj}-${idx}-${choice}`).classList.add('wrong-opt');
+        document.getElementById(`opt-${subj}-${idx}-${q.correct}`).classList.add('correct-opt');
+      }
+      // Disable all options
+      document.querySelectorAll(`input[name="q-${subj}-${idx}"]`).forEach(i => i.disabled = true);
+      document.querySelectorAll(`#card-${subj}-${idx} .option-label`).forEach(l => l.classList.add('disabled'));
+
+    } else {
+      const inp = document.getElementById('fill-'+subj+'-'+idx);
+      const val = inp ? inp.value : '';
+      inp.disabled = true;
+      if (!val.trim()) {
+        skipped++;
+        reveal.className = 'answer-reveal wrong-reveal show';
+        reveal.innerHTML = `⏭ Прескочено. Тачан одговор: <strong>${q.answer}</strong>`;
+        card.classList.add('answered-wrong');
+      } else if (checkFill(val, q.answers)) {
+        correct++;
+        earnedPoints += q.points;
+        reveal.className = 'answer-reveal correct-reveal show';
+        reveal.innerHTML = `✓ Тачно! (+${q.points} ${q.points===1?'бод':'бода'})`;
+        card.classList.add('answered-correct');
+      } else {
+        wrong++;
+        reveal.className = 'answer-reveal wrong-reveal show';
+        reveal.innerHTML = `✗ Нетачно. Тачан одговор: <strong>${q.answer}</strong>`;
+        card.classList.add('answered-wrong');
+      }
+    }
+  });
+
+  const pct = Math.round(earnedPoints / totalPoints * 100);
+  const grade = pct >= 90 ? '5 (Одличан)' : pct >= 75 ? '4 (Врлодобар)' : pct >= 60 ? '3 (Добар)' : pct >= 45 ? '2 (Довољан)' : '1 (Недовољан)';
+  const gradeBg = pct >= 75 ? '#2d6a4f' : pct >= 45 ? '#f4a261' : '#e63946';
+
+  const panel = document.getElementById('results-'+subj);
+  panel.innerHTML = `
+    <h2>Резултат теста</h2>
+    <div class="score-big">${pct}%</div>
+    <div class="score-sub">${earnedPoints.toFixed(1)} / ${totalPoints} бодова</div>
+    <div class="grade-badge" style="background:${gradeBg}">${grade}</div>
+    <div class="score-grid">
+      <div class="score-cell">
+        <div class="score-cell-val" style="color:#2d6a4f">${correct}</div>
+        <div class="score-cell-lbl">Тачних</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-cell-val" style="color:#e63946">${wrong}</div>
+        <div class="score-cell-lbl">Нетачних</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-cell-val" style="color:rgba(255,255,255,0.5)">${skipped}</div>
+        <div class="score-cell-lbl">Прескочених</div>
+      </div>
+    </div>
+  `;
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetQuiz(subj) {
+  state[subj] = { answered: 0, submitted: false };
+  document.getElementById('results-'+subj).classList.remove('show');
+  renderQuestions(subj);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize
+['tio','tdg','ip','vk'].forEach(renderQuestions);
+</script>
+
+</body>
+</html>
